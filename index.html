@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aardrijkskunde Quiz – Hoofdstuk 1 & 2</title>
+
+<style>
+body { font-family: Arial, sans-serif; background:#f2f4f8; padding:20px; }
+.card { background:white; max-width:700px; margin:auto; padding:20px; border-radius:12px; }
+button { padding:12px; width:100%; margin-top:10px; font-size:16px; }
+.option { display:block; margin:8px 0; }
+.score { font-weight:bold; margin-top:15px; }
+</style>
+</head>
+
+<body>
+<div class="card">
+  <h2 id="question"></h2>
+  <div id="options"></div>
+  <button onclick="next()">Next</button>
+  <p id="feedback"></p>
+  <p class="score" id="score"></p>
+</div>
+
+<script>
+const questions = [
+  {q:"Aardbeving", a:"Trilling van de aarde door het plotseling verschuiven van stukken aardkorst of mantel.",
+   o:["Trilling van de aarde door het plotseling verschuiven van stukken aardkorst of mantel.","Gaslaag rond de aarde","Afzetting bij riviermonding","Afslijting door water"]},
+
+  {q:"De stijve, harde buitenkant van de aarde.", a:"Aardkorst",
+   o:["Aardkorst","Mantel","Kern","Atmosfeer"]},
+
+  {q:"Actualiteitsprincipe", a:"Het principe dat natuurwetten in heden en verleden hetzelfde zijn.",
+   o:["Het principe dat natuurwetten in heden en verleden hetzelfde zijn.","Het ontstaan van bergen","Erosie door water","Plaatbotsing"]},
+
+  {q:"Asthenosfeer", a:"Taai-vloeibare laag van de bovenmantel onder de lithosfeer.",
+   o:["Taai-vloeibare laag van de bovenmantel onder de lithosfeer.","De aardkern","De aardkorst","De atmosfeer"]},
+
+  {q:"Basalt", a:"Stollingsgesteente door snelle afkoeling van lava.",
+   o:["Stollingsgesteente door snelle afkoeling van lava.","Sedimentgesteente","Los zand","Chemisch verweerd gesteente"]},
+
+  {q:"Continentale korst", a:"Het deel van de aardkorst waar de continenten uit bestaan.",
+   o:["Het deel van de aardkorst waar de continenten uit bestaan.","Oceaanbodem","Mantel","Kern"]},
+
+  {q:"Convectiestromen", a:"Bewegingen in de mantel door temperatuurverschillen.",
+   o:["Bewegingen in de mantel door temperatuurverschillen.","Rivierstroming","Windverplaatsing","Gletsjerbeweging"]},
+
+  {q:"Divergente plaatgrens", a:"Plaatgrens waar aardplaten uit elkaar bewegen.",
+   o:["Plaatgrens waar aardplaten uit elkaar bewegen.","Botsende platen","Langs elkaar schuivende platen","Stabiel gebied"]},
+
+  {q:"Lithosfeer", a:"Vaste buitenlaag van de aarde (korst + bovenmantel).",
+   o:["Vaste buitenlaag van de aarde (korst + bovenmantel).","Alleen aardkorst","Aardkern","Atmosfeer"]},
+
+  {q:"Mantel", a:"Laag van de aarde tussen korst en kern.",
+   o:["Laag van de aarde tussen korst en kern.","Buitenste laag","Binnenkern","Gaslaag"]},
+
+  {q:"Aanslibbingskust", a:"Kust waar afzetting van materiaal overheerst.",
+   o:["Kust waar afzetting van materiaal overheerst.","Kust met erosie","Fjordkust","Rotskust"]},
+
+  {q:"Aardverschuiving", a:"Plotseling naar beneden bewegen van grond of gesteente.",
+   o:["Plotseling naar beneden bewegen van grond of gesteente.","Langzame bodemvorming","Vulkanische uitbarsting","Riviererosie"]},
+
+  {q:"Atmosfeer", a:"Gaslaag rondom de aarde.",
+   o:["Gaslaag rondom de aarde.","Mantel","Hydrosfeer","Biosfeer"]},
+
+  {q:"Benedenloop", a:"Rivierdeel met klein verval en veel sedimentatie.",
+   o:["Rivierdeel met klein verval en veel sedimentatie.","Rivierbron","Bovenloop","Waterval"]},
+
+  {q:"Biosfeer", a:"Al het leven op aarde.",
+   o:["Al het leven op aarde.","Al het water","Gaslaag","Gesteente"]},
+
+  {q:"Bovenloop", a:"Rivierdeel met groot verval en snelle stroming.",
+   o:["Rivierdeel met groot verval en snelle stroming.","Delta","Benedenloop","Monding"]},
+
+  {q:"Chemische verwering", a:"Verwering waarbij de samenstelling van gesteente verandert.",
+   o:["Verwering waarbij de samenstelling van gesteente verandert.","Verwering door temperatuur","Erosie","Sedimentatie"]},
+
+  {q:"Delta", a:"Landvorm bij riviermonding door sedimentafzetting.",
+   o:["Landvorm bij riviermonding door sedimentafzetting.","U-dal","Fjord","Gebergte"]},
+
+  {q:"Erosie", a:"Het afslijten en meenemen van materiaal.",
+   o:["Het afslijten en meenemen van materiaal.","Afzetting","Vulkanisme","Gebergtevorming"]},
+
+  {q:"Exogene krachten", a:"Krachten van buitenaf zoals water, wind en ijs.",
+   o:["Krachten van buitenaf zoals water, wind en ijs.","Inwendige krachten","Plaatbeweging","Convectie"]},
+
+  {q:"Gebergtevorming", a:"Ontstaan van gebergten door plaatbewegingen.",
+   o:["Ontstaan van gebergten door plaatbewegingen.","Afbraak van bergen","Erosie","Sedimentatie"]},
+
+  {q:"Hydrosfeer", a:"Al het water op aarde.",
+   o:["Al het water op aarde.","Gaslaag","Leven","Gesteente"]},
+
+  {q:"Inwendige krachten", a:"Krachten vanuit het binnenste van de aarde.",
+   o:["Krachten vanuit het binnenste van de aarde.","Wind","Water","Menselijke invloed"]},
+
+  {q:"Kern", a:"Het binnenste deel van de aarde.",
+   o:["Het binnenste deel van de aarde.","Aardkorst","Mantel","Atmosfeer"]}
+];
+
+let i=0, score=0;
+
+function load(){
+  const q=questions[i];
+  document.getElementById("question").textContent=q.q;
+  const o=document.getElementById("options");
+  o.innerHTML="";
+  q.o.sort(()=>Math.random()-0.5).forEach(x=>{
+    const b=document.createElement("button");
+    b.textContent=x;
+    b.className="option";
+    b.onclick=()=>check(x);
+    o.appendChild(b);
+  });
+}
+
+function check(x){
+  if(x===questions[i].a){
+    score++;
+    document.getElementById("feedback").textContent="✅ Correct";
+  } else {
+    document.getElementById("feedback").textContent="❌ Correct answer: "+questions[i].a;
+  }
+  document.getElementById("score").textContent=`Score: ${score} / ${i+1}`;
+}
+
+function next(){
+  i++;
+  if(i<questions.length) load();
+  else document.querySelector(".card").innerHTML=`<h2>Finished!</h2><p>Score: ${score} / ${questions.length}</p>`;
+}
+
+load();
+</script>
+</body>
+</html>
